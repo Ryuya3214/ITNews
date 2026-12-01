@@ -75,15 +75,20 @@ def summarize_with_ai(articles: list[dict]) -> str:
 
 
 def post_to_slack(summary_text: str) -> None:
-    """Slack Incoming Webhookに投稿"""
+    """Slack ワークフロービルダーの Webhook に投稿"""
     if not SLACK_WEBHOOK_URL:
         print("ERROR: SLACK_WEBHOOK_URL が設定されていません。", file=sys.stderr)
         sys.exit(1)
 
     payload = {
-        "text": f"📰 *本日の朝刊 IT & Salesforce ニュース (9:00 JST)*\n\n{summary_text}"
+        "message": f"📰 *本日の朝刊 IT & Salesforce ニュース (9:00 JST)*\n\n{summary_text}"
     }
-    resp = requests.post(SLACK_WEBHOOK_URL, json=payload, timeout=15)
+    resp = requests.post(
+        SLACK_WEBHOOK_URL,
+        json=payload,
+        headers={"Content-Type": "application/json"},
+        timeout=15,
+    )
     resp.raise_for_status()
 
 
