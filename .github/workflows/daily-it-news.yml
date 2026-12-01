@@ -1,0 +1,29 @@
+name: Daily IT & Salesforce News Bot
+
+on:
+  schedule:
+    # 平日（月曜日〜金曜日）の 日本時間 9:00（UTC 0:00）に定期実行
+    - cron: '0 0 * * 1-5'
+  workflow_dispatch: # GitHub画面からの手動実行用
+
+jobs:
+  post-news:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run News Bot
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python news_bot.py
