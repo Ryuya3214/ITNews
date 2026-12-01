@@ -1,12 +1,12 @@
 import os
 import sys
+from google import genai
 import feedparser
 import requests
-from openai import OpenAI
 
 # 環境変数の読み込み
 SLACK_WEBHOOK_URL = os.environ.get("SLACK_WEBHOOK_URL", "")
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 # 収集対象のRSSフィード一覧
 RSS_FEEDS = [
@@ -38,14 +38,15 @@ def fetch_recent_articles(max_articles_per_feed: int = 5) -> list[dict]:
 
 
 def summarize_with_ai(articles: list[dict]) -> str:
-    """OpenAI APIを利用して記事を3つのカテゴリに選定・要約"""
-    client = OpenAI(api_key=OPENAI_API_KEY)
+    """Google Gemini API (完全無料枠) を利用して記事を3カテゴリに選定・要約"""
+    client = genai.Client(api_key=GEMINI_API_KEY)
 
     articles_text = "\n".join(
         [f"- タイトル: {a['title']}\n  URL: {a['link']}\n  概要: {a['summary']}" for a in articles]
     )
 
-    prompt = f"""以下のニュース記事一覧から注目記事を選定し、指定の3ジャンルに分類して日本語で要約を作成してください。
+    prompt = f"""あなたはITおよびSalesforce専門のニュースキュレーターです。
+以下のニュース記事一覧から注目記事を選定し、指定の3ジャンルに分類して日本語で要約を作成してください。
 
 【分類ジャンル】
 1. ☁️ Salesforce・CRM最新動向
@@ -66,15 +67,11 @@ def summarize_with_ai(articles: list[dict]) -> str:
 {articles_text}
 """
 
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {"role": "system", "content": "あなたはITおよびSalesforce専門のニュースキュレーターです。"},
-            {"role": "user", "content": prompt}
-        ],
-        temperature=0.3
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
     )
-    return response.choices[0].message.content
+    return response.text
 
 
 def post_to_slack(summary_text: str) -> None:
@@ -91,8 +88,8 @@ def post_to_slack(summary_text: str) -> None:
 
 
 def main():
-    if not OPENAI_API_KEY:
-        print("ERROR: OPENAI_API_KEY が設定されていません。", file=sys.stderr)
+    if not GEMINI_API_KEY:
+        print("ERROR: GEMINI_API_KEY が設定されていません。", file=sys.stderr)
         sys.exit(1)
 
     print("記事を取得中...")
@@ -101,7 +98,7 @@ def main():
         print("記事が取得できませんでした。終了します。")
         return
 
-    print(f"取得記事数: {len(articles)} 件。AIによる分類・要約中...")
+    print(f"取得記事数: {len(articles)} 件。Geminiによる分類・要約中...")
     summary = summarize_with_ai(articles)
 
     print("Slackへ投稿中...")
