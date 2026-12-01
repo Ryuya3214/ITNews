@@ -67,20 +67,38 @@ def summarize_with_ai(articles: list[dict]) -> str:
 {articles_text}
 """
 
-    # 利用可能な標準モデル（gemini-2.0-flash または gemini-1.5-flash）
-    model_name = "gemini-2.0-flash"
+    # 利用可能なモデルを探索して使用（gemini-3.8-flash, gemini-2.5-flash, 等）
+    target_models = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+    
+    # 利用可能なモデル一覧を取得
+    available_models = []
     try:
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-        )
+        for m in client.models.list():
+            model_id = getattr(m, "name", "").replace("models/", "")
+            if "flash" in model_id.lower() or "gemini" in model_id.lower():
+                available_models.append(model_id)
+        print(f"利用可能モデル: {available_models[:5]}")
     except Exception as e:
-        print(f"Warning: {model_name} failed ({e}), falling back to gemini-1.5-flash", file=sys.stderr)
-        response = client.models.generate_content(
-            model="gemini-1.5-flash",
-            contents=prompt,
-        )
-    return response.text
+        print(f"モデル一覧取得スキップ: {e}", file=sys.stderr)
+
+    # 優先順位順、または一覧で見つかったモデルで実行
+    candidate_models = [m for m in target_models if m in available_models] + available_models + target_models
+    # 重複排除
+    seen = set()
+    unique_candidates = [x for x in candidate_models if not (x in seen or seen.add(x))]
+
+    for model_name in unique_candidates:
+        try:
+            print(f"モデル '{model_name}' で要約を試行中...")
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            return response.text
+        except Exception as e:
+            print(f"モデル '{model_name}' で失敗: {e}", file=sys.stderr)
+
+    raise RuntimeError("利用可能な Gemini モデルが見つかりませんでした。")
 
 
 def post_to_slack(summary_text: str) -> None:
