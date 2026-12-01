@@ -67,10 +67,19 @@ def summarize_with_ai(articles: list[dict]) -> str:
 {articles_text}
 """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-    )
+    # 利用可能な標準モデル（gemini-2.0-flash または gemini-1.5-flash）
+    model_name = "gemini-2.0-flash"
+    try:
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+        )
+    except Exception as e:
+        print(f"Warning: {model_name} failed ({e}), falling back to gemini-1.5-flash", file=sys.stderr)
+        response = client.models.generate_content(
+            model="gemini-1.5-flash",
+            contents=prompt,
+        )
     return response.text
 
 
