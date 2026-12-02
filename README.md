@@ -1,10 +1,10 @@
 # IT & Salesforce Daily News Bot
 
-GitHub Actions を利用して、平日の毎朝 9:00（日本時間）に IT および Salesforce 関連ニュースを収集・要約し、Slack に自動投稿する Bot です（完全無料運用対応）。
+GitHub Actions を利用して、平日の毎朝 9:30（日本時間）に IT および Salesforce 関連ニュースを収集・要約し、Slack に自動投稿する Bot です（完全無料運用対応）。
 
 ## 概要
 
-- **実行スケジュール**: 平日（月曜日〜金曜日） 9:00 JST（UTC 0:00）
+- **実行スケジュール**: 平日（月曜日〜金曜日） 9:30 JST（UTC 0:30）
 - **収集・要約ジャンル**:
   1. ☁️ Salesforce・CRM最新動向
   2. 🤖 AI・先端技術

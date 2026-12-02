@@ -108,7 +108,7 @@ def post_to_slack(summary_text: str) -> None:
         sys.exit(1)
 
     payload = {
-        "message": f"📰 *本日の朝刊 IT & Salesforce ニュース (9:00 JST)*\n\n{summary_text}"
+        "message": f"📰 *本日の朝刊 IT & Salesforce ニュース (9:30 JST)*\n\n{summary_text}"
     }
     resp = requests.post(
         SLACK_WEBHOOK_URL,
