@@ -2,8 +2,8 @@ name: Daily IT & Salesforce News Bot
 
 on:
   schedule:
-    # 平日（月曜日〜金曜日）の 日本時間 9:30（UTC 0:30）に定期実行
-    - cron: '30 0 * * 1-5'
+    # 平日（月曜日〜金曜日）の 日本時間 9:30頃（混雑回避のため UTC 0:32 に設定）
+    - cron: '32 0 * * 1-5'
   workflow_dispatch: # GitHub画面からの手動実行用
 
 jobs:
